@@ -1,0 +1,7 @@
+{
+  "name": "origami-kamera",
+  "private": true,
+  "description": "Kameralı origami rehberi",
+  "scripts": { "test": "node tests/test-core.js" },
+  "devDependencies": { "@techstark/opencv-js": "5.0.0-release.1" }
+}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origami Kamera · Test 1</title>
+<meta name="claude:search" content="Kamerayla kâğıdı ve köşelerine çizilen dört işareti (yıldız, içi boş kare, dolu üçgen, içi boş daire) tanıyan origami prototipi. Kâğıdın hangi yüzünün göründüğünü ve ne kadar döndüğünü bulur, üstüne artırılmış gerçeklik kat çizgisi çizer. Canlı kamera ya da fotoğrafla çalışır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sıcak, oyunbaz ama düzenli; her yaştan kullanıcı
+   IDEA: bir origami kâğıt paketi — renkli kâğıt yaprakları, katlanmış köşe
+   PICTURE: canlı kamera sahnesi, üstünde AR kat çizgisi
+   COLOUR+TYPE: washi kırmızısı #d6453d, çivit #24406b, kâğıt beyazı; Zen Maru Gothic
+   LAYOUT: üstte başlık, ortada büyük sahne, yanında/altında durum ve rehber */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#15171c);--card:light-dark(#fffdf8,#1f232b);--ink:light-dark(#1d2230,#eef0f4);--mut:light-dark(#6b6f7a,#9aa0ad);--red:#d6453d;--ind:light-dark(#24406b,#8fb0e6);--ok:#2f8f5b;--line:light-dark(#e3dccd,#2e333d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0}
+button,label.btn{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.pri,label.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,label.btn:focus-within{outline:3px solid var(--ind);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:20px max(4vw,16px) 8px;display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:900}
+header p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+.tag{font-size:13px;font-weight:700;background:var(--ind);color:var(--bg);padding:4px 10px;border-radius:99px;white-space:nowrap}
+</style>
+<header>
+  <div>
+    <h1>Origami Kamera</h1>
+    <p>Kâğıdı kameraya gösterin; köşe işaretlerini, görünen yüzü ve dönüşü bulsun, üstüne kat çizgisini çizsin.</p>
+  </div>
+  <span class="tag">Adım 1 · Kamera testi</span>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;padding:12px max(4vw,16px) 32px;max-width:1240px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#101318;border-radius:20px;overflow:hidden;position:relative;aspect-ratio:4/3;display:grid;place-items:center;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+.stage canvas{width:100%;height:100%;object-fit:contain;display:block}
+.stage .msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#e9e4d8;padding:24px;font-weight:700}
+.stage .msg[hidden]{display:none}
+.stage .msg small{display:block;font-weight:500;color:#a9a397;margin-top:6px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ctrls input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.tog{display:inline-flex;align-items:center;gap:8px;font-weight:700;min-height:44px;padding:0 6px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--red)}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+</style>
+<main>
+<section>
+  <div class="stage">
+    <canvas id="view" width="640" height="480"></canvas>
+    <div class="msg" id="msg">OpenCV yükleniyor…<small>İlk açılışta yaklaşık 13 MB indirilir, sonra tarayıcı önbelleğe alır.</small></div>
+  </div>
+  <div class="ctrls">
+    <button class="pri" id="camBtn" disabled>Kamerayı başlat</button>
+    <label class="btn" id="photoLbl">Fotoğraf çek / yükle<input type="file" id="photo" accept="image/*" capture="environment"></label>
+    <label class="tog"><input type="checkbox" id="showFold" checked> Kat çizgisi</label>
+    <label class="tog"><input type="checkbox" id="showDebug"> Mürekkep görünümü</label>
+  </div>
+  <p class="note" id="camNote"></p>
+</section>
+
+<style>
+aside{display:grid;gap:16px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{font-size:20px;font-weight:900;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed var(--line)}
+.row:first-of-type{border-top:0}
+.row b{white-space:nowrap}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);font-size:14px;font-weight:700;color:var(--mut);transition:all .2s}
+.chip.on{border-color:var(--ok);color:var(--ink);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.chip svg{flex:none;width:22px;height:22px}
+.hint{font-size:15px;margin:10px 0 0;color:var(--mut)}
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.guide figure{margin:0;text-align:center;font-size:14px;font-weight:700}
+.guide svg{width:100%;height:auto;display:block}
+</style>
+<aside>
+  <div class="card" aria-live="polite">
+    <h2>Ne görüyorum?</h2>
+    <div class="row"><span>Kâğıt</span><b id="sPaper">—</b></div>
+    <div class="row"><span>Görünen yüz</span><b id="sSide">—</b></div>
+    <div class="row"><span>Dönüş</span><b id="sRot">—</b></div>
+    <div class="row"><span>Hız</span><b id="sFps">—</b></div>
+    <div class="chips" id="chips"></div>
+    <p class="hint" id="hint">Kâğıdı koyu, düz bir zemine koyun.</p>
+  </div>
+  <div class="card">
+    <h2>İşaretleri böyle çizin</h2>
+    <div class="guide">
+      <figure>
+        <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="3" fill="#fffdf8" stroke="#c9c0ae" stroke-width="2"/><path id="g-star" d="M98 12 L101.5 21 L111 21 L103.5 27 L106.5 36 L98 30.5 L89.5 36 L92.5 27 L85 21 L94.5 21 Z" fill="none" stroke="#1d2230" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="86" width="22" height="22" fill="none" stroke="#1d2230" stroke-width="3.5"/></svg>
+        Ön yüz
+      </figure>
+      <figure>
+        <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="3" fill="#fffdf8" stroke="#c9c0ae" stroke-width="2"/><path d="M98 11 L110 33 L86 33 Z" fill="#1d2230"/><circle cx="23" cy="97" r="11" fill="none" stroke="#1d2230" stroke-width="3.5"/></svg>
+        Arka yüz
+      </figure>
+    </div>
+    <p class="hint">Kitap sayfası çevirir gibi çevirin. Kalın, koyu keçeli kalem kullanın; şekiller 2–3 cm boyunda, köşeden yaklaşık 1 cm içeride olsun. Kare ve daire içi boş, üçgen dolu; yıldız ikisi de olur.</p>
+  </div>
+</aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@5.0.0-release.1/dist/opencv.js" async id="cvScript"></script>
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
