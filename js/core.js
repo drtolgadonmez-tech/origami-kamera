@@ -1,4 +1,4 @@
-// ===== Origami Kamera — algılama çekirdeği =====
+// ===== OriCam — algılama çekirdeği =====
 // Girdi: RGBA cv.Mat. Çıktı: kâğıt köşeleri, işaretler, görünen yüz, yönlendirilmiş köşeler.
 // Kanonik kâğıt koordinatları (görünen yüze göre): SolÜst(0,0) SağÜst(1,0) SağAlt(1,1) SolAlt(0,1)
 // Ön yüz: yıldız = SağÜst, içi boş kare = SolAlt

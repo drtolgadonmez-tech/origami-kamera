@@ -1,6 +1,6 @@
-# Origami Kamera
+# OriCam
 
-Telefon kamerasıyla katlanan kâğıdı tanıyan, üstüne artırılmış gerçeklik (AR) kat çizgileri çizen ve adımın doğru yapılıp yapılmadığını kontrol eden origami rehberi. Hedef kitle: herkes.
+OriCam (origami + kamera): telefon kamerasıyla katlanan kâğıdı tanıyan, üstüne artırılmış gerçeklik (AR) kat çizgileri çizen ve adımın doğru yapılıp yapılmadığını kontrol eden origami rehberi. Hedef kitle: herkes.
 
 **Canlı adres:** https://drtolgadonmez-tech.github.io/origami-kamera/
 

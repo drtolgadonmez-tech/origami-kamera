@@ -1,4 +1,4 @@
-// Origami Kamera — arayüz, kamera döngüsü ve AR çizimi
+// OriCam — arayüz, kamera döngüsü ve AR çizimi
 {
 const $ = id => document.getElementById(id);
 const view = $('view'), ctx = view.getContext('2d');
